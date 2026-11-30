@@ -600,8 +600,9 @@
         font-size: 1.35rem;
       }
 
-      /* --- Section Liste de mariage --- */
-      .wedding-gift {
+      /* --- Section Liste de mariage & Voyage de noces --- */
+      .wedding-gift,
+      .honeymoon-box {
         max-width: 800px;
         margin: 0 auto;
       }
@@ -612,12 +613,75 @@
         font-size: 1.1rem;
       }
 
-      .wedding-gift h4 {
+      .wedding-gift h4,
+      .honeymoon-box h4 {
         margin-top: 28px;
         font-size: 1.35rem;
       }
 
-      .wedding-gift .gift-thanks {
+      .gift-ideas-list {
+        list-style: none;
+        max-width: 520px;
+        margin: 18px auto 22px;
+        padding: 14px 0;
+        border-top: 1px solid #f2e6e6;
+        border-bottom: 1px solid #f2e6e6;
+      }
+
+      .gift-ideas-list li {
+        color: var(--text-muted);
+        font-size: 1.02rem;
+        line-height: 1.5;
+        padding: 4px 0;
+      }
+
+      .gift-ideas-list strong {
+        color: var(--text-main);
+        font-weight: 600;
+      }
+
+      .gift-ideas-list a {
+        color: var(--text-main);
+        text-decoration: underline;
+        text-decoration-color: rgba(212, 0, 0, 0.35);
+        text-underline-offset: 3px;
+        transition:
+          color 0.2s ease,
+          text-decoration-color 0.2s ease;
+      }
+
+      .gift-ideas-list a:hover {
+        color: var(--primary);
+        text-decoration-color: var(--primary);
+      }
+
+      .honeymoon-highlight {
+        max-width: 580px;
+        margin: 26px auto;
+        padding: 22px 26px;
+        background: #fffcfc;
+        border: 1px solid #f2e4e4;
+        border-radius: 10px;
+      }
+
+      .honeymoon-highlight h3 {
+        margin-top: 0;
+        margin-bottom: 8px;
+        font-size: 1.3rem;
+        color: var(--text-main);
+        font-family: "Garamond", serif;
+      }
+
+      .honeymoon-highlight p {
+        margin: 0;
+        color: var(--text-muted);
+        font-size: 1.05rem;
+        line-height: 1.55;
+      }
+
+      .wedding-gift .gift-thanks,
+      .honeymoon-box .gift-thanks {
+        margin-top: 22px;
         margin-bottom: 0;
         color: var(--primary);
         font-style: italic;
@@ -689,6 +753,16 @@
       }
 
       /* Adaptations Mobiles (Responsive) */
+      @media (max-width: 920px) {
+        .nav-links {
+          gap: 18px;
+        }
+        .nav-links a {
+          font-size: 0.78rem;
+          letter-spacing: 1.2px;
+        }
+      }
+
       @media (max-width: 768px) {
         .hero h1 {
           font-size: 3.2rem;
@@ -726,8 +800,9 @@
           left: 13px;
           right: auto;
         }
-        .wedding-gift {
-          padding: 45px 24px;
+        .wedding-gift,
+        .honeymoon-box {
+          padding: 50px 24px;
         }
         .nav-links {
           display: none;
@@ -788,10 +863,9 @@
           <li><a href="#infos-pratiques">Infos Pratiques</a></li>
           <li><a href="#timeline">Programme</a></li>
           <!--<li><a href="#lendemain">Le Lendemain</a></li>-->
-          <li><a href="#honeymoon">Liste de mariage</a></li>
+          <li><a href="#liste-mariage">Liste de mariage</a></li>
           <li><a href="#photos">Photos</a></li>
-          
-          
+          <li><a href="#honeymoon">Voyage de noces</a></li>
         </ul>
       </div>
     </nav>
@@ -1095,7 +1169,7 @@
     
 
     <!-- Section Liste de mariage -->
-    <section id="honeymoon" aria-labelledby="wedding-list-title">
+    <section id="liste-mariage" aria-labelledby="wedding-list-title">
       <div class="container">
         <div class="section-header reveal">
           <h2 id="wedding-list-title">Notre liste de mariage</h2>
@@ -1103,17 +1177,45 @@
             <img src="resources/divider1.png" alt="" class="divider-deco" />
             <img src="resources/divider2.png" alt="" class="divider-deco" />
           </div>
-          <p>Cap sur le nord de la Norvège</p>
+          <p>Votre présence est notre plus beau cadeau</p>
         </div>
 
         <div class="photos-box wedding-gift reveal reveal-zoom">
-          <img src="resources/corner2.png" alt="" class="corner-deco corner-tl" />
-          <img src="resources/corner1.png" alt="" class="corner-deco corner-tr" />
+          <img
+            src="resources/corner2.png"
+            alt=""
+            class="corner-deco corner-tl"
+          />
+          <img
+            src="resources/corner1.png"
+            alt=""
+            class="corner-deco corner-tr"
+          />
           <p>
-            Votre présence à nos côtés est déjà un merveilleux cadeau.
-            Si vous souhaitez nous gâter, nous serions heureux d'une
-            contribution à notre voyage de noces.
+            Votre présence à nos côtés est déjà un merveilleux cadeau. Si vous
+            souhaitez malgré tout nous gâter, voici quelques suggestions de
+            contributions qui nous tiennent à cœur :
           </p>
+
+          <ul class="gift-ideas-list">
+            <li>
+              <strong><a href="#honeymoon">Voyage de noces</a></strong> — pour
+              notre future escapade
+            </li>
+            <li>
+              <strong>Contribution à l'événement</strong> — pour participer à
+              cette belle journée
+            </li>
+            <li>
+              <strong>Notre vie à deux</strong> — pour nos projets et notre
+              chez-nous
+            </li>
+            <li>
+              <strong>Un moment à partager</strong> — un restaurant, une sortie
+              ou une attention libre
+            </li>
+          </ul>
+
           <p>
             Vous pourrez glisser un petit mot et/ou une enveloppe dans la boîte
             prévue le jour du mariage, ou
@@ -1121,14 +1223,19 @@
             souhaitez recevoir nos coordonnées.
           </p>
 
-          <p>
-            Le jour J, vous pourrez aussi choisir une étape de notre voyage: nous vous enverrons une carte
-            postale depuis cette escale !
+          <p class="gift-thanks">
+            Merci de tout cœur pour votre présence et vos attentions. ♡
           </p>
-
-          <p class="gift-thanks">Merci de faire partie de notre aventure. ♡</p>
-          <img src="resources/corner4.png" alt="" class="corner-deco corner-bl" />
-          <img src="resources/corner3.png" alt="" class="corner-deco corner-br" />
+          <img
+            src="resources/corner4.png"
+            alt=""
+            class="corner-deco corner-bl"
+          />
+          <img
+            src="resources/corner3.png"
+            alt=""
+            class="corner-deco corner-br"
+          />
         </div>
       </div>
     </section>
@@ -1213,6 +1320,64 @@
             📸 Ouvrir l'album partagé Google Photos
           </a>
 
+          <img
+            src="resources/corner4.png"
+            alt=""
+            class="corner-deco corner-bl"
+          />
+          <img
+            src="resources/corner3.png"
+            alt=""
+            class="corner-deco corner-br"
+          />
+        </div>
+      </div>
+    </section>
+
+    <!-- Section Voyage de noces -->
+    <section id="honeymoon" aria-labelledby="honeymoon-title">
+      <div class="container">
+        <div class="section-header reveal">
+          <h2 id="honeymoon-title">Notre voyage de noces</h2>
+          <div class="divider-container">
+            <img src="resources/divider1.png" alt="" class="divider-deco" />
+            <img src="resources/divider2.png" alt="" class="divider-deco" />
+          </div>
+          <p>Cap sur le nord de la Norvège</p>
+        </div>
+
+        <div class="photos-box honeymoon-box reveal reveal-zoom">
+          <img
+            src="resources/corner2.png"
+            alt=""
+            class="corner-deco corner-tl"
+          />
+          <img
+            src="resources/corner1.png"
+            alt=""
+            class="corner-deco corner-tr"
+          />
+          <p>
+            Après les festivités, nous mettrons le cap vers le nord de la
+            Norvège pour prolonger la magie de notre mariage entre fjords,
+            grands espaces et aventures à deux.
+          </p>
+
+          <div class="honeymoon-highlight">
+            <h3>Une carte postale depuis notre périple</h3>
+            <p>
+              Le jour J, vous pourrez choisir une étape de notre voyage : nous
+              vous enverrons une carte postale directement depuis cette escale !
+            </p>
+          </div>
+
+          <p>
+            Si vous souhaitez contribuer à cette aventure, vous trouverez toutes
+            les informations pratiques dans notre
+            <a href="#liste-mariage">liste de mariage</a>.
+          </p>
+
+          <p class="gift-thanks">Merci de faire partie de notre aventure. ♡</p>
           <img
             src="resources/corner4.png"
             alt=""
