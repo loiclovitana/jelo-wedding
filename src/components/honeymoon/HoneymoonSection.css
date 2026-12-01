@@ -47,3 +47,38 @@
   outline: 2px solid var(--primary-dark);
   outline-offset: 3px;
 }
+
+.honeymoon-placeholder {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #6c7783;
+  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.95rem;
+}
+
+.honeymoon-fullscreen-fallback {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  background: #f7f6f2;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  color: #4e5964;
+  font-family: -apple-system, BlinkMacSystemFont, sans-serif;
+}
+
+.honeymoon-fullscreen-fallback__close {
+  padding: 8px 16px;
+  border: 1px solid #d3cdc1;
+  border-radius: 999px;
+  background: #ffffff;
+  color: #1f252b;
+  font-size: 0.9rem;
+  cursor: pointer;
+}

@@ -23,12 +23,17 @@ function normalizeSteps(rawSteps: TripDataInput['steps']): TripStep[] {
   }));
 }
 
-export function useTripData(): UseTripDataResult {
+export function useTripData(enabled = true): UseTripDataResult {
   const [trip, setTrip] = useState<TripData | null>(null);
-  const [loading, setLoading] = useState<boolean>(true);
+  const [loading, setLoading] = useState<boolean>(enabled);
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
+    if (!enabled) {
+      setLoading(false);
+      return;
+    }
+
     const controller = new AbortController();
 
     async function loadTrip() {
@@ -63,7 +68,7 @@ export function useTripData(): UseTripDataResult {
     return () => {
       controller.abort();
     };
-  }, []);
+  }, [enabled]);
 
   return { trip, loading, error };
 }

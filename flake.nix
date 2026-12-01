@@ -14,6 +14,7 @@
       devShells = forAllSystems (pkgs: {
         default = pkgs.mkShell {
           packages = with pkgs; [
+            git-lfs
             nodejs_22
             libwebp
           ];

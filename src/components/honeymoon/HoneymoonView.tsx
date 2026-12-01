@@ -1,6 +1,7 @@
 import { useEffect, useRef } from 'react';
 import { ArrowLeft, X } from 'lucide-react';
 import type { TripData, TripStep } from '../../types/trip';
+import '../../styles/honeymoon-tokens.css';
 import { NorwayMap } from './NorwayMap';
 import { StatusMessage } from './StatusMessage';
 import { StepGrid } from './StepGrid';
@@ -18,6 +19,7 @@ interface HoneymoonViewProps {
   onCardSelectStep: (step: TripStep) => void;
   onResetSelection: () => void;
   onCloseFullscreen?: () => void;
+  onMapReady?: () => void;
 }
 
 export function HoneymoonView({
@@ -32,6 +34,7 @@ export function HoneymoonView({
   onCardSelectStep,
   onResetSelection,
   onCloseFullscreen,
+  onMapReady,
 }: HoneymoonViewProps) {
   const feedPaneRef = useRef<HTMLDivElement | null>(null);
   const gridRef = useRef<HTMLDivElement | null>(null);
@@ -112,6 +115,7 @@ export function HoneymoonView({
               focusNonce={focusNonce}
               onSelectStep={onMapSelectStep}
               onResetSelection={onResetSelection}
+              onReady={onMapReady}
             />
           </div>
 
@@ -174,3 +178,5 @@ export function HoneymoonView({
 
   return <div className="hm-embedded honeymoon-scope">{content}</div>;
 }
+
+export default HoneymoonView;

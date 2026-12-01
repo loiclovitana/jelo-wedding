@@ -1,8 +1,9 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
-import { Compass } from 'lucide-react';
+import { LocateFixed } from 'lucide-react';
 import type { TransportMode, TripStep } from '../../types/trip';
+import { isConstrainedConnection } from '../../utils/loadScheduler';
 import './NorwayMap.css';
 
 interface NorwayMapProps {
@@ -11,6 +12,7 @@ interface NorwayMapProps {
   focusNonce?: number;
   onSelectStep: (step: TripStep) => void;
   onResetSelection?: () => void;
+  onReady?: () => void;
 }
 
 const BASE_TILE_URL =
@@ -24,6 +26,8 @@ const DEFAULT_CENTER: [number, number] = [62.0, 8.2];
 const DEFAULT_ZOOM = 6;
 const FIT_PADDING: [number, number] = [44, 44];
 const MIN_TRANSPORT_SEGMENT_PX = 54;
+const OVERVIEW_CENTER_TOLERANCE_PX = 12;
+const OVERVIEW_ZOOM_TOLERANCE = 0.15;
 
 function sampleQuadraticCurve(
   start: [number, number],
@@ -182,6 +186,7 @@ export function NorwayMap({
   focusNonce = 0,
   onSelectStep,
   onResetSelection,
+  onReady,
 }: NorwayMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
@@ -190,15 +195,41 @@ export function NorwayMap({
   const markersByIdRef = useRef<Map<string, L.Marker>>(new Map());
   const transportMarkersRef = useRef<TransportSegmentMarker[]>([]);
   const hasFittedBoundsRef = useRef<boolean>(false);
+  const overviewViewRef = useRef<{ center: L.LatLng; zoom: number } | null>(null);
+  const isFittingOverviewRef = useRef<boolean>(false);
+  const cancelOverviewFitRef = useRef<(() => void) | null>(null);
+
+  const [isViewMoved, setIsViewMoved] = useState<boolean>(false);
 
   const onSelectStepRef = useRef(onSelectStep);
   onSelectStepRef.current = onSelectStep;
+
+  const onReadyRef = useRef(onReady);
+  onReadyRef.current = onReady;
 
   const stepsRef = useRef(steps);
   stepsRef.current = steps;
 
   const activeStepIdRef = useRef(activeStepId);
   activeStepIdRef.current = activeStepId;
+
+  const evaluateViewMoved = useCallback((map: L.Map) => {
+    if (isFittingOverviewRef.current) return;
+    const overview = overviewViewRef.current;
+    if (!overview) return;
+
+    const zoomDiff = Math.abs(map.getZoom() - overview.zoom);
+    const currentCenterPt = map.latLngToContainerPoint(map.getCenter());
+    const overviewCenterPt = map.latLngToContainerPoint(overview.center);
+    const centerOffsetPx = Math.hypot(
+      currentCenterPt.x - overviewCenterPt.x,
+      currentCenterPt.y - overviewCenterPt.y
+    );
+
+    const moved =
+      zoomDiff > OVERVIEW_ZOOM_TOLERANCE || centerOffsetPx > OVERVIEW_CENTER_TOLERANCE_PX;
+    setIsViewMoved((prev) => (prev === moved ? prev : moved));
+  }, []);
 
   const updateTransportVisibility = useCallback((map: L.Map) => {
     for (const item of transportMarkersRef.current) {
@@ -241,6 +272,46 @@ export function NorwayMap({
     if (!bounds.isValid()) return;
 
     const isMobileViewport = typeof window !== 'undefined' && window.innerWidth < 960;
+    const shouldAnimate = animate && !prefersReducedMotion();
+
+    cancelOverviewFitRef.current?.();
+    isFittingOverviewRef.current = true;
+    setIsViewMoved(false);
+
+    let settled = false;
+    const finalizeOverview = () => {
+      if (settled) return;
+      settled = true;
+      cancelOverviewFitRef.current = null;
+      if (!overviewViewRef.current || !shouldAnimate) {
+        overviewViewRef.current = {
+          center: map.getCenter(),
+          zoom: map.getZoom(),
+        };
+      }
+      isFittingOverviewRef.current = false;
+      evaluateViewMoved(map);
+    };
+
+    if (shouldAnimate) {
+      const handleMoveEnd = () => {
+        window.clearTimeout(fallbackTimer);
+        finalizeOverview();
+      };
+      const fallbackTimer = window.setTimeout(() => {
+        map.off('moveend', handleMoveEnd);
+        finalizeOverview();
+      }, 950);
+
+      map.once('moveend', handleMoveEnd);
+      cancelOverviewFitRef.current = () => {
+        settled = true;
+        window.clearTimeout(fallbackTimer);
+        map.off('moveend', handleMoveEnd);
+        isFittingOverviewRef.current = false;
+        cancelOverviewFitRef.current = null;
+      };
+    }
 
     map.fitBounds(bounds, {
       ...(isMobileViewport
@@ -250,11 +321,15 @@ export function NorwayMap({
           }
         : { padding: FIT_PADDING }),
       maxZoom: 8,
-      animate: animate && !prefersReducedMotion(),
+      animate: shouldAnimate,
       duration: 0.7,
     });
     hasFittedBoundsRef.current = true;
-  }, []);
+
+    if (!shouldAnimate) {
+      finalizeOverview();
+    }
+  }, [evaluateViewMoved]);
 
   // 1. Initialize & cleanly tear down Leaflet map instance (React 19 StrictMode safe)
   useEffect(() => {
@@ -272,29 +347,94 @@ export function NorwayMap({
 
     L.control.zoom({ position: 'topright' }).addTo(map);
 
-    L.tileLayer(BASE_TILE_URL, {
+    mapRef.current = map;
+    hasFittedBoundsRef.current = false;
+
+    // Fit the initial view BEFORE attaching tile layers so Leaflet does not fetch
+    // and immediately discard a first batch of tiles at DEFAULT_CENTER/DEFAULT_ZOOM.
+    if (
+      container.clientWidth > 0 &&
+      container.clientHeight > 0 &&
+      stepsRef.current.length > 0
+    ) {
+      const activeId = activeStepIdRef.current;
+      const active = activeId
+        ? stepsRef.current.find((step) => step.id === activeId)
+        : null;
+
+      if (active) {
+        map.setView(active.coordinates, Math.min(active.zoom, 10), { animate: false });
+        hasFittedBoundsRef.current = true;
+      } else {
+        fitAllSteps(map, false);
+      }
+    }
+
+    const tileBuffer = isConstrainedConnection() ? 0 : 1;
+
+    const baseLayer = L.tileLayer(BASE_TILE_URL, {
       attribution: TILE_ATTRIBUTION,
       maxZoom: 16,
+      keepBuffer: tileBuffer,
+      updateWhenIdle: true,
+      updateWhenZooming: false,
     }).addTo(map);
 
-    L.tileLayer(REFERENCE_TILE_URL, {
+    const referenceLayer = L.tileLayer(REFERENCE_TILE_URL, {
       maxZoom: 16,
       opacity: 0.85,
       pane: 'tilePane',
+      keepBuffer: tileBuffer,
+      updateWhenIdle: true,
+      updateWhenZooming: false,
     }).addTo(map);
+
+    let readySignaled = false;
+    let baseLoaded = false;
+    let referenceLoaded = false;
+
+    const signalMapReady = () => {
+      if (readySignaled) return;
+      readySignaled = true;
+      window.clearTimeout(readyFallbackTimer);
+      onReadyRef.current?.();
+    };
+
+    const handleBaseLoad = () => {
+      baseLoaded = true;
+      if (referenceLoaded) signalMapReady();
+    };
+    const handleReferenceLoad = () => {
+      referenceLoaded = true;
+      if (baseLoaded) signalMapReady();
+    };
+
+    baseLayer.once('load', handleBaseLoad);
+    referenceLayer.once('load', handleReferenceLoad);
+    const readyFallbackTimer = window.setTimeout(signalMapReady, 4000);
 
     const routeLayer = L.layerGroup().addTo(map);
     const markersLayer = L.layerGroup().addTo(map);
 
-    mapRef.current = map;
     routeLayerRef.current = routeLayer;
     markersLayerRef.current = markersLayer;
-    hasFittedBoundsRef.current = false;
 
     const handleZoomEnd = () => {
       updateTransportVisibility(map);
+      evaluateViewMoved(map);
     };
+    const handleMove = () => {
+      evaluateViewMoved(map);
+    };
+    const handleDragStart = () => {
+      cancelOverviewFitRef.current?.();
+    };
+
     map.on('zoomend', handleZoomEnd);
+    map.on('zoom', handleMove);
+    map.on('move', handleMove);
+    map.on('moveend', handleMove);
+    map.on('dragstart', handleDragStart);
 
     const resizeObserver = new ResizeObserver((entries) => {
       const entry = entries[0];
@@ -322,17 +462,28 @@ export function NorwayMap({
     resizeObserver.observe(container);
 
     return () => {
+      readySignaled = true;
+      window.clearTimeout(readyFallbackTimer);
+      baseLayer.off('load', handleBaseLoad);
+      referenceLayer.off('load', handleReferenceLoad);
+      cancelOverviewFitRef.current?.();
       resizeObserver.disconnect();
       map.off('zoomend', handleZoomEnd);
+      map.off('zoom', handleMove);
+      map.off('move', handleMove);
+      map.off('moveend', handleMove);
+      map.off('dragstart', handleDragStart);
       markersByIdRef.current.clear();
       transportMarkersRef.current = [];
       routeLayerRef.current = null;
       markersLayerRef.current = null;
       mapRef.current = null;
+      overviewViewRef.current = null;
+      isFittingOverviewRef.current = false;
       hasFittedBoundsRef.current = false;
       map.remove();
     };
-  }, [fitAllSteps, updateTransportVisibility]);
+  }, [fitAllSteps, updateTransportVisibility, evaluateViewMoved]);
 
   // 2. Render route polyline, transport indicators, and step stamp markers when steps change
   useEffect(() => {
@@ -493,15 +644,17 @@ export function NorwayMap({
 
     const size = map.getSize();
     if (size.x > 0 && size.y > 0) {
-      const active = activeStepIdRef.current
-        ? steps.find((step) => step.id === activeStepIdRef.current)
-        : null;
+      if (!hasFittedBoundsRef.current) {
+        const active = activeStepIdRef.current
+          ? steps.find((step) => step.id === activeStepIdRef.current)
+          : null;
 
-      if (active) {
-        map.setView(active.coordinates, Math.min(active.zoom, 10), { animate: false });
-        hasFittedBoundsRef.current = true;
-      } else {
-        fitAllSteps(map, false);
+        if (active) {
+          map.setView(active.coordinates, Math.min(active.zoom, 10), { animate: false });
+          hasFittedBoundsRef.current = true;
+        } else {
+          fitAllSteps(map, false);
+        }
       }
       updateTransportVisibility(map);
     }
@@ -528,6 +681,7 @@ export function NorwayMap({
     if (activeStepId) {
       const target = steps.find((step) => step.id === activeStepId);
       if (target) {
+        cancelOverviewFitRef.current?.();
         const targetZoom = Math.min(Math.max(target.zoom, 8), 10);
         if (reduceMotion) {
           map.setView(target.coordinates, targetZoom, { animate: false });
@@ -539,7 +693,7 @@ export function NorwayMap({
         }
         hasFittedBoundsRef.current = true;
       }
-    } else if (hasFittedBoundsRef.current) {
+    } else if (hasFittedBoundsRef.current && !isFittingOverviewRef.current) {
       fitAllSteps(map, true);
     }
   }, [activeStepId, focusNonce, steps, fitAllSteps]);
@@ -552,6 +706,8 @@ export function NorwayMap({
     onResetSelection?.();
   };
 
+  const showResetButton = Boolean(activeStepId) || isViewMoved;
+
   return (
     <div className="norway-map">
       <div
@@ -561,21 +717,19 @@ export function NorwayMap({
         aria-label="Carte interactive de notre itinéraire en Norvège"
       />
 
-      <div className="norway-map__overlay-top">
-        <span className="norway-map__badge">
-          {steps.length} étapes · Norvège
-        </span>
-        {activeStepId && (
+      {showResetButton && (
+        <div className="norway-map__overlay-bottom-right">
           <button
             type="button"
             className="norway-map__reset-btn"
             onClick={handleResetView}
+            aria-label="Recentrer sur la vue d'ensemble de la Norvège"
           >
-            <Compass size={14} aria-hidden="true" />
+            <LocateFixed size={16} strokeWidth={1.9} aria-hidden="true" />
             <span>Vue d&apos;ensemble</span>
           </button>
-        )}
-      </div>
+        </div>
+      )}
     </div>
   );
 }
