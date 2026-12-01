@@ -5,7 +5,7 @@
     {
       "id": "trondheim",
       "title": "Trondheim",
-      "subtitle": "Bakklandet et la Nidelva",
+      "subtitle": "Balade au bord de l'eau et cafés cosy",
       "coordinates": [63.4305, 10.3951],
       "zoom": 11,
       "transportFromPrevious": "plane",
@@ -41,7 +41,7 @@
     {
       "id": "geiranger",
       "title": "Geiranger",
-      "subtitle": "Le Geirangerfjord",
+      "subtitle": "Le Geirangerfjord et ses cascades",
       "coordinates": [62.1008, 7.2059],
       "zoom": 10,
       "transportFromPrevious": "car",
@@ -50,7 +50,7 @@
     {
       "id": "loen",
       "title": "Loen",
-      "subtitle": "Nordfjord et lac Lovatnet",
+      "subtitle": "Glaciers, kayak et tyrolienne",
       "coordinates": [61.8708, 6.8475],
       "zoom": 10,
       "transportFromPrevious": "car",
@@ -68,7 +68,7 @@
     {
       "id": "bergen",
       "title": "Bergen",
-      "subtitle": "Quais de Bryggen",
+      "subtitle": "Capitale des fjords et marché aux poissons",
       "coordinates": [60.3913, 5.3221],
       "zoom": 11,
       "transportFromPrevious": "car",
