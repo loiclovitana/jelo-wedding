@@ -1,0 +1,49 @@
+.honeymoon-desktop-container {
+  max-width: 1180px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+.honeymoon-frame {
+  width: 100%;
+  height: clamp(560px, 74vh, 760px);
+  border-radius: 12px;
+  border: 1px solid #e5e1d8;
+  box-shadow: var(--shadow);
+  overflow: hidden;
+  background: #f7f6f2;
+}
+
+.honeymoon-mobile-launcher {
+  display: flex;
+  justify-content: center;
+}
+
+.honeymoon-mobile-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  min-height: 48px;
+  padding: 14px 26px;
+  background: var(--primary);
+  color: #ffffff;
+  border: 1px solid var(--primary);
+  border-radius: 8px;
+  font-family: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+  font-size: 0.95rem;
+  font-weight: 600;
+  letter-spacing: 0.01em;
+  cursor: pointer;
+  transition: background-color 150ms ease, border-color 150ms ease;
+}
+
+.honeymoon-mobile-btn:hover {
+  background: var(--primary-dark);
+  border-color: var(--primary-dark);
+}
+
+.honeymoon-mobile-btn:focus-visible {
+  outline: 2px solid var(--primary-dark);
+  outline-offset: 3px;
+}

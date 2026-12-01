@@ -1,0 +1,132 @@
+.step-card {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 12px;
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-md);
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.06);
+  transition:
+    border-color var(--transition-fast),
+    background-color var(--transition-fast),
+    box-shadow var(--transition-fast);
+  user-select: none;
+  text-align: left;
+}
+
+.step-card--interactive {
+  cursor: pointer;
+}
+
+.step-card--interactive:hover {
+  border-color: rgba(166, 30, 30, 0.42);
+  background: var(--color-surface-warm);
+}
+
+.step-card--active {
+  border-color: var(--color-crimson-deep);
+  background: var(--color-surface-warm);
+  box-shadow:
+    0 0 0 2px rgba(166, 30, 30, 0.14),
+    0 2px 8px rgba(0, 0, 0, 0.06);
+}
+
+.step-card--interactive:focus-visible {
+  outline: 2px solid var(--color-fjord);
+  outline-offset: 2px;
+}
+
+.step-card__thumb {
+  width: 88px;
+  height: 88px;
+  flex-shrink: 0;
+  border-radius: var(--radius-sm);
+  overflow: hidden;
+  border: 1px solid var(--color-border);
+  background: var(--color-surface-warm);
+}
+
+.step-card__img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
+}
+
+.step-card__content {
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.step-card__titles {
+  min-width: 0;
+}
+
+.honeymoon-scope .step-card__title {
+  font-family: var(--font-display);
+  font-size: 1.2rem;
+  font-weight: 700;
+  color: var(--color-crimson-deep);
+  line-height: 1.15;
+}
+
+.step-card__subtitle {
+  margin-top: 3px;
+  font-size: 0.84rem;
+  color: var(--color-ink-secondary);
+  line-height: 1.35;
+}
+
+@media (max-width: 959px) {
+  .step-card {
+    height: 100%;
+    gap: 10px;
+    padding: 10px;
+    box-shadow:
+      0 4px 14px rgba(24, 42, 62, 0.14),
+      0 1px 3px rgba(24, 42, 62, 0.08);
+  }
+
+  .step-card--active {
+    box-shadow:
+      0 0 0 2px rgba(166, 30, 30, 0.2),
+      0 4px 14px rgba(24, 42, 62, 0.16);
+  }
+
+  .step-card__thumb {
+    width: 70px;
+    height: 70px;
+  }
+
+  .step-card__content {
+    gap: 10px;
+  }
+
+  .honeymoon-scope .step-card__title {
+    font-size: 1.08rem;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  .step-card__subtitle {
+    margin-top: 2px;
+    font-size: 0.78rem;
+    line-height: 1.3;
+    display: -webkit-box;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .step-card {
+    transition: none;
+  }
+}
