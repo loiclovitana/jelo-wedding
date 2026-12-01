@@ -1,0 +1,805 @@
+:root {
+  --primary: #d40000; /* Rouge Accent */
+  --primary-dark: #a61e1e; /* Rouge plus sombre au survol */
+  --primary-light: #fff5f5; /* Teinte rouge très claire */
+  --bg-main: #ffffff; /* Fond blanc pur */
+  --card-bg: #ffffff;
+  --text-main: #1a1a1a; /* Noir charbon */
+  --text-muted: #555555; /* Gris foncé */
+  --border-color: #f1f1f1;
+  --shadow: 0 10px 30px rgba(0, 0, 0, 0.06);
+  --transition: all 0.3s ease;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  font-family: "Cormorant Garamond", sans-serif;
+  background-color: var(--bg-main);
+  color: var(--text-main);
+  line-height: 1.6;
+  overflow-x: hidden;
+}
+
+h1,
+h2,
+h3,
+.serif-font {
+  font-family: "Garamond", serif;
+}
+
+a {
+  color: var(--primary-dark);
+}
+
+.container {
+  max-width: 1000px;
+  margin: 0 auto;
+  padding: 0 20px;
+}
+
+/* --- Décorations Coin Floral & Séparateurs --- */
+.corner-deco {
+  position: absolute;
+  width: 60px;
+  height: 60px;
+  object-fit: contain;
+  pointer-events: none;
+  z-index: 5;
+  opacity: 0.9;
+}
+
+.corner-tl {
+  top: 0px;
+  left: 6px;
+}
+.corner-tr {
+  top: 0px;
+  right: 6px;
+}
+.corner-bl {
+  bottom: 0px;
+  left: 6px;
+}
+.corner-br {
+  bottom: 0px;
+  right: 6px;
+}
+
+/* Coins pour le Hero */
+.hero .corner-deco {
+  width: 70px;
+  height: 70px;
+  top: 12px;
+  left: 12px;
+}
+.hero .corner-tr {
+  top: 12px;
+  right: 12px;
+  left: auto;
+}
+.hero .corner-bl {
+  bottom: 12px;
+  left: 12px;
+  top: auto;
+}
+.hero .corner-br {
+  bottom: 12px;
+  right: 12px;
+  top: auto;
+  left: auto;
+}
+
+/* Coins PLUS GRANDS uniquement pour le Photo Box */
+.photos-box .corner-deco {
+  width: 95px;
+  height: 95px;
+}
+
+/* Conteneur pour afficher les deux séparateurs côte à côte */
+.divider-container {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 15px;
+  margin: 10px auto;
+}
+
+.divider-deco {
+  display: block;
+  max-width: 110px;
+  height: auto;
+  object-fit: contain;
+}
+
+/* --- En-tête / Navigation --- */
+nav {
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  background: rgba(255, 255, 255, 0.95);
+  backdrop-filter: blur(8px);
+  z-index: 1000;
+  border-bottom: 1px solid var(--border-color);
+  padding: 18px 0;
+}
+
+nav .container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.nav-links {
+  display: flex;
+  list-style: none;
+  gap: 30px;
+}
+
+.nav-links a {
+  font-size: 0.85rem;
+  text-decoration: none;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--text-muted);
+  font-weight: 500;
+  transition: var(--transition);
+}
+
+.nav-logo-link {
+  display: flex;
+  align-items: center;
+  text-decoration: none;
+}
+
+.nav-logo-img {
+  height: 50px;
+  width: auto;
+  object-fit: contain;
+  transition: transform 0.3s ease;
+}
+
+.nav-links a:hover {
+  color: var(--primary);
+}
+
+/* --- Section d'accueil (Hero) --- */
+.hero {
+  position: relative;
+  height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  padding: 80px 20px 20px;
+  background:
+    linear-gradient(rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.92)),
+    url("https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=1600&q=80")
+      center/cover no-repeat;
+}
+
+.hero h3 {
+  font-size: 1.1rem;
+  text-transform: uppercase;
+  letter-spacing: 5px;
+  color: var(--primary);
+  margin-bottom: 15px;
+  font-weight: 600;
+}
+
+.hero h1 {
+  font-size: 5rem;
+  font-weight: 600;
+  margin-bottom: 10px;
+  color: #111111;
+  line-height: 1.05;
+}
+
+.hero p.date {
+  font-size: 1.6rem;
+  letter-spacing: 3px;
+  color: var(--text-main);
+  margin-bottom: 35px;
+  text-transform: uppercase;
+}
+
+/* Compte à rebours Responsive */
+.countdown {
+  display: flex;
+  gap: 15px;
+  margin-top: 10px;
+  justify-content: center;
+  max-width: 100%;
+}
+
+.count-box {
+  background: var(--card-bg);
+  padding: 15px 20px;
+  border-radius: 8px;
+  box-shadow: 0 4px 20px rgba(201, 42, 42, 0.08);
+  min-width: 70px;
+  border: 1px solid #f8e1e1;
+  text-align: center;
+}
+
+.count-box .num {
+  font-family: "Garamond", serif;
+  font-size: 2.2rem;
+  font-weight: 600;
+  color: var(--primary);
+  line-height: 1;
+}
+
+.count-box .label {
+  font-size: 0.7rem;
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  color: var(--text-muted);
+  margin-top: 5px;
+}
+
+/* --- Style des sections --- */
+.wedding-section {
+  padding: 80px 0;
+  border-bottom: 1px solid var(--border-color);
+}
+
+.section-header {
+  text-align: center;
+  margin-bottom: 50px;
+}
+
+.section-header h2 {
+  font-size: 3.2rem;
+  color: #111111;
+  margin-bottom: 5px;
+  font-weight: 600;
+}
+
+.section-header p {
+  color: var(--primary);
+  font-style: italic;
+  font-family: "Garamond", serif;
+  font-size: 1.3rem;
+}
+
+/* --- Animations au défilement (Re-triggering) --- */
+.reveal {
+  opacity: 0;
+  transform: translateY(50px);
+  transition: none;
+  will-change: opacity, transform;
+}
+
+.reveal.reveal-left {
+  transform: translateX(-50px);
+}
+
+.reveal.reveal-right {
+  transform: translateX(50px);
+}
+
+.reveal.reveal-zoom {
+  transform: scale(0.9);
+}
+
+.reveal.active {
+  opacity: 1 !important;
+  transform: translateY(0) translateX(0) scale(1) !important;
+  transition:
+    opacity 0.8s cubic-bezier(0.16, 1, 0.3, 1),
+    transform 0.8s cubic-bezier(0.16, 1, 0.3, 1);
+}
+
+.reveal-delay-1 {
+  transition-delay: 0.1s;
+}
+.reveal-delay-2 {
+  transition-delay: 0.2s;
+}
+.reveal-delay-3 {
+  transition-delay: 0.3s;
+}
+.reveal-delay-4 {
+  transition-delay: 0.4s;
+}
+
+/* --- Détails & Lieu --- */
+.details-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+  gap: 25px;
+}
+
+.detail-card {
+  background: var(--card-bg);
+  padding: 35px 25px;
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  border: 1px solid #f3f3f3;
+  text-align: center;
+  position: relative;
+  overflow: hidden;
+  transition:
+    transform 0.3s ease,
+    box-shadow 0.3s ease,
+    opacity 0.8s ease;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.detail-card:hover {
+  transform: translateY(-5px) !important;
+  box-shadow: 0 15px 35px rgba(201, 42, 42, 0.1);
+}
+
+.detail-card h3 {
+  font-size: 1.8rem;
+  color: var(--text-main);
+  margin-bottom: 15px;
+}
+
+.detail-card p {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  margin-bottom: 8px;
+}
+
+.map-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  text-decoration: none;
+  gap: 6px;
+  margin-top: 15px;
+  padding: 8px 16px;
+  background-color: var(--primary-light);
+  color: var(--primary);
+  border: 1px solid var(--primary);
+  border-radius: 20px;
+  font-size: 0.85rem;
+  font-weight: 600;
+  transition: var(--transition);
+}
+
+.map-button:hover {
+  background-color: var(--primary);
+  color: #ffffff;
+}
+
+/* --- Programme (Timeline) --- */
+.timeline {
+  position: relative;
+  max-width: 750px;
+  margin: 0 auto;
+  padding: 20px 0;
+}
+
+.timeline::before {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 0;
+  bottom: 0;
+  width: 2px;
+  background: #f0f0f0;
+  transform: translateX(-50%);
+}
+
+.timeline-item {
+  position: relative;
+  margin-bottom: 45px;
+  width: 50%;
+  padding: 0 35px;
+  box-sizing: border-box;
+}
+
+.timeline-item:nth-child(odd) {
+  left: 0;
+  text-align: right;
+}
+
+.timeline-item:nth-child(even) {
+  left: 50%;
+  text-align: left;
+}
+
+.timeline-dot {
+  position: absolute;
+  top: 5px;
+  width: 16px;
+  height: 16px;
+  border-radius: 50%;
+  background: var(--primary);
+  border: 3px solid #ffffff;
+  box-shadow: 0 0 0 2px var(--primary);
+  z-index: 10;
+}
+
+.timeline-item:nth-child(odd) .timeline-dot {
+  right: -10px;
+}
+.timeline-item:nth-child(even) .timeline-dot {
+  left: -10px;
+}
+
+.timeline-content {
+  background: var(--card-bg);
+  padding: 25px;
+  border-radius: 10px;
+  border: 1px solid #f0f0f0;
+  box-shadow: var(--shadow);
+  transition: border-color 0.3s ease;
+}
+
+.timeline-content:hover {
+  border-color: #f8d7d7;
+}
+
+.timeline-time {
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: var(--primary);
+  text-transform: uppercase;
+  letter-spacing: 1.5px;
+  margin-bottom: 5px;
+}
+
+.timeline-title {
+  font-size: 1.5rem;
+  color: #111111;
+  margin-bottom: 8px;
+}
+
+.timeline-desc {
+  font-size: 0.92rem;
+  color: var(--text-muted);
+}
+
+/* --- Section Photos & Polaroïds --- */
+.photos-box {
+  position: relative;
+  background: var(--card-bg);
+  padding: 50px 40px;
+  border-radius: 16px;
+  border: 1px solid #f0f0f0;
+  box-shadow: var(--shadow);
+  text-align: center;
+}
+
+.hanger-display {
+  position: relative;
+  max-width: 800px;
+  margin: 40px auto 30px;
+  padding-top: 40px;
+}
+
+.hanging-lines-container {
+  display: flex;
+  justify-content: space-around;
+  position: relative;
+  padding-top: 10px;
+}
+
+.hanging-line {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.hanging-line::before {
+  content: "";
+  width: 2px;
+  background: #ccc;
+  position: absolute;
+  top: -30px;
+  bottom: 0;
+  z-index: 1;
+}
+
+.polaroid-hanging {
+  position: relative;
+  z-index: 2;
+  background: #fff;
+  padding: 12px 12px 30px 12px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.12);
+  width: 200px;
+  margin-top: 25px;
+  border: 1px solid #eaeaea;
+  transition:
+    transform 0.4s ease,
+    box-shadow 0.4s ease;
+}
+
+.polaroid-hanging:hover {
+  transform: scale(1.08) rotate(0deg) !important;
+  z-index: 10;
+  box-shadow: 0 15px 30px rgba(0, 0, 0, 0.2);
+}
+
+.wooden-clip {
+  width: 12px;
+  height: 28px;
+  background: #d4a373;
+  border-radius: 2px;
+  position: absolute;
+  top: -14px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 5;
+  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.2);
+  border: 1px solid #b58352;
+}
+
+.polaroid-hanging img {
+  width: 100%;
+  height: 170px;
+  object-fit: cover;
+  margin-bottom: 12px;
+  display: block;
+}
+
+.polaroid-hanging p {
+  font-size: 1.1rem;
+  color: var(--text-main);
+  font-weight: 600;
+}
+
+.btn {
+  display: inline-block;
+  text-decoration: none;
+  max-width: 100%;
+  background: var(--primary);
+  color: #fff;
+  padding: 14px 24px;
+  border-radius: 30px;
+  font-family: inherit;
+  font-size: 1.05rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.btn:hover {
+  background: var(--primary-dark);
+}
+
+.btn:focus-visible {
+  outline: 2px solid var(--primary-dark);
+  outline-offset: 4px;
+}
+
+.photos-box > h3 {
+  font-size: 1.35rem;
+}
+
+/* --- Section Liste de mariage --- */
+.wedding-gift {
+  max-width: 800px;
+  margin: 0 auto;
+}
+
+.photos-box > p {
+  max-width: 600px;
+  margin: 14px auto;
+  color: var(--text-muted);
+  font-size: 1.1rem;
+}
+
+.wedding-gift h4 {
+  margin-top: 28px;
+  font-size: 1.35rem;
+}
+
+.gift-ideas-list {
+  list-style: none;
+  max-width: 520px;
+  margin: 18px auto 22px;
+  padding: 14px 0;
+  border-top: 1px solid #f2e6e6;
+  border-bottom: 1px solid #f2e6e6;
+}
+
+.gift-ideas-list li {
+  color: var(--text-muted);
+  font-size: 1.02rem;
+  line-height: 1.5;
+  padding: 4px 0;
+}
+
+.gift-ideas-list strong {
+  color: var(--text-main);
+  font-weight: 600;
+}
+
+.gift-ideas-list a {
+  color: var(--text-main);
+  text-decoration: underline;
+  text-decoration-color: rgba(212, 0, 0, 0.35);
+  text-underline-offset: 3px;
+  transition:
+    color 0.2s ease,
+    text-decoration-color 0.2s ease;
+}
+
+.gift-ideas-list a:hover {
+  color: var(--primary);
+  text-decoration-color: var(--primary);
+}
+
+.wedding-gift .gift-thanks {
+  margin-top: 22px;
+  margin-bottom: 0;
+  color: var(--primary);
+  font-style: italic;
+}
+
+/* --- Section Infos Pratiques (Format compact) --- */
+.info-box {
+  position: relative;
+  background: var(--card-bg);
+  padding: 40px 30px;
+  border-radius: 16px;
+  border: 1px solid #f0f0f0;
+  box-shadow: var(--shadow);
+  max-width: 800px;
+  margin: 60px auto 0;
+}
+
+.info-list {
+  display: flex;
+  flex-direction: column;
+  gap: 25px;
+}
+
+.info-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 20px;
+  text-align: left;
+}
+
+.info-icon {
+  font-size: 1.8rem;
+  line-height: 1;
+  background: var(--primary-light);
+  padding: 12px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.info-text h4 {
+  font-size: 1.3rem;
+  color: var(--text-main);
+  margin-bottom: 4px;
+  font-family: "Garamond", serif;
+}
+
+.info-text p {
+  color: var(--text-muted);
+  font-size: 0.95rem;
+  line-height: 1.5;
+}
+
+.info-text a {
+  color: var(--primary);
+  font-weight: 500;
+}
+
+.info-text a:hover {
+  text-decoration: underline;
+}
+
+footer {
+  text-align: center;
+  padding: 50px 0;
+  color: var(--text-muted);
+  font-size: 0.9rem;
+  background: #fafafa;
+  border-top: 1px solid var(--border-color);
+}
+
+/* Adaptations Mobiles (Responsive) */
+@media (max-width: 920px) {
+  .nav-links {
+    gap: 18px;
+  }
+  .nav-links a {
+    font-size: 0.78rem;
+    letter-spacing: 1.2px;
+  }
+}
+
+@media (max-width: 768px) {
+  .hero h1 {
+    font-size: 3.2rem;
+  }
+
+  .countdown {
+    gap: 8px;
+  }
+  .count-box {
+    padding: 10px 10px;
+    min-width: 60px;
+  }
+  .count-box .num {
+    font-size: 1.6rem;
+  }
+  .count-box .label {
+    font-size: 0.6rem;
+    letter-spacing: 1px;
+  }
+
+  .timeline::before {
+    left: 20px;
+  }
+  .timeline-item {
+    width: 100%;
+    padding-left: 50px;
+    padding-right: 0;
+    text-align: left !important;
+  }
+  .timeline-item:nth-child(even) {
+    left: 0;
+  }
+  .timeline-item:nth-child(odd) .timeline-dot,
+  .timeline-item:nth-child(even) .timeline-dot {
+    left: 13px;
+    right: auto;
+  }
+  .wedding-gift {
+    padding: 50px 24px;
+  }
+  .nav-links {
+    display: none;
+  }
+  .hanging-lines-container {
+    justify-content: center;
+  }
+  .hanging-line:not(:first-child) {
+    display: none;
+  }
+  .hanger-display {
+    margin: 20px auto 30px;
+    padding-top: 0;
+  }
+  .hanging-line::before {
+    display: none;
+  }
+
+  .reveal.reveal-left,
+  .reveal.reveal-right {
+    transform: translateY(25px);
+  }
+}
+
+@media (max-width: 600px) {
+  .info-item {
+    flex-direction: column;
+    gap: 10px;
+  }
+}
+
+@media (max-width: 380px) {
+  .countdown {
+    gap: 6px;
+  }
+  .count-box {
+    padding: 8px 6px;
+    min-width: 52px;
+  }
+  .count-box .num {
+    font-size: 1.3rem;
+  }
+  .count-box .label {
+    font-size: 0.55rem;
+    letter-spacing: 0.5px;
+  }
+}

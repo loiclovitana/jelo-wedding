@@ -1,0 +1,194 @@
+.hm-embedded {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--color-bg);
+}
+
+.hm-status-wrap {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 20px;
+}
+
+/* ── Embedded Desktop Split-Screen (>= 960px) ───────────────────────────── */
+.hm-split--embedded {
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: stretch;
+}
+
+.hm-split--embedded .hm-split__map {
+  display: flex;
+  flex-direction: column;
+  flex: 1 1 56%;
+  height: 100%;
+  isolation: isolate;
+  z-index: 1;
+  border-right: 1px solid var(--color-border);
+  background: #dde8f0;
+}
+
+.hm-split--embedded .hm-split__feed {
+  flex: 0 0 min(460px, 44%);
+  min-width: 0;
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 24px 24px 36px;
+}
+
+.hm-split--embedded .hm-split__feed-inner {
+  width: 100%;
+  max-width: 440px;
+  margin: 0 auto;
+}
+
+/* ── Fullscreen Overlay (Mobile < 960px) ────────────────────────────────── */
+.hm-fullscreen {
+  position: fixed;
+  inset: 0;
+  z-index: 1200;
+  width: 100%;
+  height: 100vh;
+  height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background-color: var(--color-bg);
+  overflow: hidden;
+  outline: none;
+}
+
+.hm-fullscreen__header {
+  flex: 0 0 auto;
+  height: calc(var(--hm-header-height) + env(safe-area-inset-top, 0px));
+  padding-top: env(safe-area-inset-top, 0px);
+  background: #ffffff;
+  border-bottom: 1px solid var(--color-border);
+  z-index: 20;
+}
+
+.hm-fullscreen__header-inner {
+  width: 100%;
+  height: var(--hm-header-height);
+  padding: 0 12px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+}
+
+.hm-fullscreen__back {
+  justify-self: start;
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 12px;
+  border-radius: var(--radius-sm);
+  font-size: 0.82rem;
+  font-weight: 500;
+  color: var(--color-fjord-deep);
+  background: var(--color-fjord-soft);
+  border: 1px solid var(--color-fjord-border);
+  transition: background-color var(--transition-fast), border-color var(--transition-fast);
+}
+
+.hm-fullscreen__back:hover {
+  background: #e1eef8;
+  border-color: var(--color-fjord);
+}
+
+.hm-fullscreen__brand {
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 1px;
+  min-width: 0;
+}
+
+.hm-fullscreen__couple {
+  font-size: 0.65rem;
+  font-weight: 600;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--color-fjord);
+}
+
+.honeymoon-scope .hm-fullscreen__title {
+  font-family: var(--font-serif);
+  font-size: 1.25rem;
+  font-weight: 700;
+  letter-spacing: 0.01em;
+  color: var(--color-crimson-deep);
+  line-height: 1.05;
+  white-space: nowrap;
+}
+
+.hm-fullscreen__close {
+  justify-self: end;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: var(--radius-sm);
+  border: 1px solid var(--color-border);
+  background: var(--color-surface);
+  color: var(--color-ink-secondary);
+  transition:
+    background-color var(--transition-fast),
+    color var(--transition-fast),
+    border-color var(--transition-fast);
+}
+
+.hm-fullscreen__close:hover {
+  background: var(--color-crimson-soft);
+  border-color: var(--color-crimson-border);
+  color: var(--color-crimson-deep);
+}
+
+.hm-fullscreen__body {
+  position: relative;
+  flex: 1 1 auto;
+  min-height: 0;
+  width: 100%;
+  overflow: hidden;
+}
+
+.hm-split--fullscreen {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+.hm-split--fullscreen .hm-split__map {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  border-right: none;
+}
+
+.hm-split--fullscreen .hm-split__feed {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  z-index: 450;
+  width: 100%;
+  padding: 0 0 calc(20px + env(safe-area-inset-bottom, 0px));
+  background: transparent;
+  border-top: none;
+  pointer-events: none;
+}
+
+.hm-split--fullscreen .hm-split__feed-inner {
+  max-width: none;
+}

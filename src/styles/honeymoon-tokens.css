@@ -1,0 +1,99 @@
+.honeymoon-scope {
+  /* Palette — Wedding Crimson */
+  --color-crimson: #d40000;
+  --color-crimson-deep: #a61e1e;
+  --color-crimson-dark: #7d1313;
+  --color-crimson-soft: #fdf2f2;
+  --color-crimson-border: #efc7c7;
+  --color-stamp-ink: #bf1717;
+  --color-stamp-top: #cc1515;
+
+  /* Palette — Nordic Fjord Blue */
+  --color-fjord: #2c628c;
+  --color-fjord-deep: #1e4666;
+  --color-fjord-soft: #eef5fa;
+  --color-fjord-border: #cfe0ee;
+
+  /* Surfaces & Paper */
+  --color-bg: #f7f6f2;
+  --color-surface: #ffffff;
+  --color-surface-warm: #fcfbf8;
+  --color-border: #e5e1d8;
+  --color-border-strong: #d3cdc1;
+
+  /* Ink */
+  --color-ink: #1f252b;
+  --color-ink-secondary: #4e5964;
+  --color-ink-muted: #6c7783;
+
+  /* Typography */
+  --font-display: 'Playfair Display', Georgia, 'Times New Roman', serif;
+  --font-serif: 'Cormorant Garamond', Georgia, 'Times New Roman', serif;
+  --font-sans: 'Montserrat', -apple-system, BlinkMacSystemFont, sans-serif;
+
+  /* Shadows */
+  --shadow-paper-sm: 0 2px 8px rgba(30, 50, 70, 0.07), 0 1px 2px rgba(30, 50, 70, 0.04);
+  --shadow-stamp: 0 4px 10px rgba(125, 19, 19, 0.16);
+
+  /* Radii */
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 10px;
+  --radius-pill: 999px;
+
+  /* Layout */
+  --hm-header-height: 64px;
+  --hm-container-max: 1180px;
+
+  /* Motion */
+  --transition-fast: 150ms ease;
+  --transition-base: 220ms cubic-bezier(0.22, 1, 0.36, 1);
+
+  font-family: var(--font-sans);
+  font-size: 15px;
+  line-height: 1.55;
+  color: var(--color-ink);
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+  text-rendering: optimizeLegibility;
+}
+
+.honeymoon-scope h1,
+.honeymoon-scope h2,
+.honeymoon-scope h3,
+.honeymoon-scope h4 {
+  margin: 0;
+  font-family: var(--font-serif);
+  font-weight: 600;
+  line-height: 1.15;
+  color: var(--color-ink);
+}
+
+.honeymoon-scope p {
+  margin: 0;
+}
+
+.honeymoon-scope a {
+  color: var(--color-fjord);
+  text-decoration: none;
+  transition: color var(--transition-fast);
+}
+
+.honeymoon-scope a:hover {
+  color: var(--color-fjord-deep);
+}
+
+.honeymoon-scope button {
+  font-family: var(--font-sans);
+  cursor: pointer;
+}
+
+.honeymoon-scope img {
+  display: block;
+  max-width: 100%;
+}
+
+.honeymoon-scope :focus-visible {
+  outline: 2px solid var(--color-fjord);
+  outline-offset: 2px;
+}
