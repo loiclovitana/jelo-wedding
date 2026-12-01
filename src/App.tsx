@@ -1,9 +1,64 @@
-import { useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { Countdown } from './components/Countdown';
 import { HoneymoonSection } from './components/honeymoon/HoneymoonSection';
+import { parseStepIdFromHash } from './hooks/useHashStep';
 import { assetUrl } from './utils/assets';
+import {
+  loadCats,
+  scheduleIdle,
+  waitForMainPageReady,
+} from './utils/loadScheduler';
+
+type LoadStage = 1 | 2 | 3;
+
+function getInitialLoadStage(): LoadStage {
+  if (typeof window === 'undefined') return 1;
+  const hash = window.location.hash.trim();
+  if (hash === '#honeymoon' || parseStepIdFromHash(hash) !== null) {
+    return 2;
+  }
+  return 1;
+}
 
 export function App() {
+  // Ordered loading pipeline: 1) Main page -> 2) Honeymoon section -> 3) Cats
+  const [loadStage, setLoadStage] = useState<LoadStage>(getInitialLoadStage);
+
+  const requestHoneymoonLoad = useCallback(() => {
+    setLoadStage((prev) => (prev < 2 ? 2 : prev));
+  }, []);
+
+  const handleHoneymoonReady = useCallback(() => {
+    setLoadStage((prev) => (prev < 3 ? 3 : prev));
+  }, []);
+
+  // Stage 1 -> Stage 2: wait for main page critical resources & initial paint.
+  useEffect(() => {
+    if (loadStage !== 1) return;
+    return waitForMainPageReady(() => {
+      setLoadStage((prev) => (prev < 2 ? 2 : prev));
+    });
+  }, [loadStage]);
+
+  // Safety guard: ensure Stage 3 always runs even if Stage 2 takes unusually long.
+  useEffect(() => {
+    if (loadStage !== 2) return;
+    const fallbackTimer = window.setTimeout(() => {
+      setLoadStage((prev) => (prev < 3 ? 3 : prev));
+    }, 7000);
+    return () => {
+      window.clearTimeout(fallbackTimer);
+    };
+  }, [loadStage]);
+
+  // Stage 3: load cats overlay once main page and honeymoon section are ready.
+  useEffect(() => {
+    if (loadStage < 3) return;
+    return scheduleIdle(() => {
+      void loadCats();
+    });
+  }, [loadStage]);
+
   useEffect(() => {
     const reveals = document.querySelectorAll('.reveal');
 
@@ -45,8 +100,12 @@ export function App() {
         <div className="container">
           <a href="#" className="nav-logo-link">
             <img
-              src={assetUrl('resources/LetJ.png')}
+              src={assetUrl('resources/LetJ.webp')}
               alt="L & J Logo"
+              width={98}
+              height={50}
+              fetchPriority="high"
+              decoding="async"
               className="nav-logo-img"
             />
           </a>
@@ -64,7 +123,9 @@ export function App() {
               <a href="#photos">Photos</a>
             </li>
             <li>
-              <a href="#honeymoon">Voyage de noces</a>
+              <a href="#honeymoon" onClick={requestHoneymoonLoad}>
+                Voyage de noces
+              </a>
             </li>
           </ul>
         </div>
@@ -76,8 +137,22 @@ export function App() {
         <h1>Loïc &amp; Jeanne</h1>
 
         <div className="divider-container">
-          <img src={assetUrl('resources/divider1.png')} alt="" className="divider-deco" />
-          <img src={assetUrl('resources/divider2.png')} alt="" className="divider-deco" />
+          <img
+            src={assetUrl('resources/divider1.webp')}
+            alt=""
+            width={110}
+            height={23}
+            decoding="async"
+            className="divider-deco"
+          />
+          <img
+            src={assetUrl('resources/divider2.webp')}
+            alt=""
+            width={110}
+            height={35}
+            decoding="async"
+            className="divider-deco"
+          />
         </div>
 
         <p className="date">Samedi 22 mai 2027</p>
@@ -91,8 +166,24 @@ export function App() {
           <div className="section-header reveal">
             <h2>Infos Pratiques</h2>
             <div className="divider-container">
-              <img src={assetUrl('resources/divider1.png')} alt="" className="divider-deco" />
-              <img src={assetUrl('resources/divider2.png')} alt="" className="divider-deco" />
+              <img
+                src={assetUrl('resources/divider1.webp')}
+                alt=""
+                width={110}
+                height={23}
+                loading="lazy"
+                decoding="async"
+                className="divider-deco"
+              />
+              <img
+                src={assetUrl('resources/divider2.webp')}
+                alt=""
+                width={110}
+                height={35}
+                loading="lazy"
+                decoding="async"
+                className="divider-deco"
+              />
             </div>
             <p>Tout ce que vous devez savoir sur notre grand jour</p>
           </div>
@@ -100,8 +191,12 @@ export function App() {
           <div className="details-grid">
             <div className="detail-card reveal reveal-delay-1">
               <img
-                src={assetUrl('resources/corner2.png')}
+                src={assetUrl('resources/corner2.webp')}
                 alt=""
+                width={60}
+                height={60}
+                loading="lazy"
+                decoding="async"
                 className="corner-deco corner-tl"
               />
               <div>
@@ -113,16 +208,24 @@ export function App() {
                 <p>Accueil des invités dès 14h00</p>
               </div>
               <img
-                src={assetUrl('resources/corner3.png')}
+                src={assetUrl('resources/corner3.webp')}
                 alt=""
+                width={60}
+                height={60}
+                loading="lazy"
+                decoding="async"
                 className="corner-deco corner-br"
               />
             </div>
 
             <div className="detail-card reveal reveal-delay-2">
               <img
-                src={assetUrl('resources/corner2.png')}
+                src={assetUrl('resources/corner2.webp')}
                 alt=""
+                width={60}
+                height={60}
+                loading="lazy"
+                decoding="async"
                 className="corner-deco corner-tl"
               />
               <div>
@@ -142,16 +245,24 @@ export function App() {
                 📍 Voir sur Google Maps
               </a>
               <img
-                src={assetUrl('resources/corner3.png')}
+                src={assetUrl('resources/corner3.webp')}
                 alt=""
+                width={60}
+                height={60}
+                loading="lazy"
+                decoding="async"
                 className="corner-deco corner-br"
               />
             </div>
 
             <div className="detail-card reveal reveal-delay-3">
               <img
-                src={assetUrl('resources/corner2.png')}
+                src={assetUrl('resources/corner2.webp')}
                 alt=""
+                width={60}
+                height={60}
+                loading="lazy"
+                decoding="async"
                 className="corner-deco corner-tl"
               />
               <div>
@@ -166,16 +277,24 @@ export function App() {
                 </p>
               </div>
               <img
-                src={assetUrl('resources/corner3.png')}
+                src={assetUrl('resources/corner3.webp')}
                 alt=""
+                width={60}
+                height={60}
+                loading="lazy"
+                decoding="async"
                 className="corner-deco corner-br"
               />
             </div>
 
             <div className="detail-card reveal reveal-delay-4">
               <img
-                src={assetUrl('resources/corner2.png')}
+                src={assetUrl('resources/corner2.webp')}
                 alt=""
+                width={60}
+                height={60}
+                loading="lazy"
+                decoding="async"
                 className="corner-deco corner-tl"
               />
               <div>
@@ -187,8 +306,12 @@ export function App() {
                 <p>Possibilité de se parquer dans le champ adjacent si besoin.</p>
               </div>
               <img
-                src={assetUrl('resources/corner3.png')}
+                src={assetUrl('resources/corner3.webp')}
                 alt=""
+                width={60}
+                height={60}
+                loading="lazy"
+                decoding="async"
                 className="corner-deco corner-br"
               />
             </div>
@@ -196,13 +319,21 @@ export function App() {
 
           <div className="info-box reveal reveal-zoom">
             <img
-              src={assetUrl('resources/corner2.png')}
+              src={assetUrl('resources/corner2.webp')}
               alt=""
+              width={60}
+              height={60}
+              loading="lazy"
+              decoding="async"
               className="corner-deco corner-tl"
             />
             <img
-              src={assetUrl('resources/corner1.png')}
+              src={assetUrl('resources/corner1.webp')}
               alt=""
+              width={60}
+              height={60}
+              loading="lazy"
+              decoding="async"
               className="corner-deco corner-tr"
             />
 
@@ -272,13 +403,21 @@ export function App() {
             </div>
 
             <img
-              src={assetUrl('resources/corner4.png')}
+              src={assetUrl('resources/corner4.webp')}
               alt=""
+              width={60}
+              height={60}
+              loading="lazy"
+              decoding="async"
               className="corner-deco corner-bl"
             />
             <img
-              src={assetUrl('resources/corner3.png')}
+              src={assetUrl('resources/corner3.webp')}
               alt=""
+              width={60}
+              height={60}
+              loading="lazy"
+              decoding="async"
               className="corner-deco corner-br"
             />
           </div>
@@ -291,8 +430,24 @@ export function App() {
           <div className="section-header reveal">
             <h2>Programme de la Journée</h2>
             <div className="divider-container">
-              <img src={assetUrl('resources/divider1.png')} alt="" className="divider-deco" />
-              <img src={assetUrl('resources/divider2.png')} alt="" className="divider-deco" />
+              <img
+                src={assetUrl('resources/divider1.webp')}
+                alt=""
+                width={110}
+                height={23}
+                loading="lazy"
+                decoding="async"
+                className="divider-deco"
+              />
+              <img
+                src={assetUrl('resources/divider2.webp')}
+                alt=""
+                width={110}
+                height={35}
+                loading="lazy"
+                decoding="async"
+                className="divider-deco"
+              />
             </div>
             <p>Découvrez le déroulement de ce jour spécial</p>
           </div>
@@ -364,21 +519,45 @@ export function App() {
           <div className="section-header reveal">
             <h2 id="wedding-list-title">Notre liste de mariage</h2>
             <div className="divider-container">
-              <img src={assetUrl('resources/divider1.png')} alt="" className="divider-deco" />
-              <img src={assetUrl('resources/divider2.png')} alt="" className="divider-deco" />
+              <img
+                src={assetUrl('resources/divider1.webp')}
+                alt=""
+                width={110}
+                height={23}
+                loading="lazy"
+                decoding="async"
+                className="divider-deco"
+              />
+              <img
+                src={assetUrl('resources/divider2.webp')}
+                alt=""
+                width={110}
+                height={35}
+                loading="lazy"
+                decoding="async"
+                className="divider-deco"
+              />
             </div>
             <p>Votre présence est notre plus beau cadeau</p>
           </div>
 
           <div className="photos-box wedding-gift reveal reveal-zoom">
             <img
-              src={assetUrl('resources/corner2.png')}
+              src={assetUrl('resources/corner2.webp')}
               alt=""
+              width={95}
+              height={95}
+              loading="lazy"
+              decoding="async"
               className="corner-deco corner-tl"
             />
             <img
-              src={assetUrl('resources/corner1.png')}
+              src={assetUrl('resources/corner1.webp')}
               alt=""
+              width={95}
+              height={95}
+              loading="lazy"
+              decoding="async"
               className="corner-deco corner-tr"
             />
             <p>
@@ -413,13 +592,21 @@ export function App() {
               Merci de tout cœur pour votre présence et vos attentions. ♡
             </p>
             <img
-              src={assetUrl('resources/corner4.png')}
+              src={assetUrl('resources/corner4.webp')}
               alt=""
+              width={95}
+              height={95}
+              loading="lazy"
+              decoding="async"
               className="corner-deco corner-bl"
             />
             <img
-              src={assetUrl('resources/corner3.png')}
+              src={assetUrl('resources/corner3.webp')}
               alt=""
+              width={95}
+              height={95}
+              loading="lazy"
+              decoding="async"
               className="corner-deco corner-br"
             />
           </div>
@@ -432,21 +619,45 @@ export function App() {
           <div className="section-header reveal" style={{ marginBottom: '20px' }}>
             <h2>Photos</h2>
             <div className="divider-container">
-              <img src={assetUrl('resources/divider1.png')} alt="" className="divider-deco" />
-              <img src={assetUrl('resources/divider2.png')} alt="" className="divider-deco" />
+              <img
+                src={assetUrl('resources/divider1.webp')}
+                alt=""
+                width={110}
+                height={23}
+                loading="lazy"
+                decoding="async"
+                className="divider-deco"
+              />
+              <img
+                src={assetUrl('resources/divider2.webp')}
+                alt=""
+                width={110}
+                height={35}
+                loading="lazy"
+                decoding="async"
+                className="divider-deco"
+              />
             </div>
             <p>Aidez-nous à immortaliser chaque précieux instant !</p>
           </div>
 
           <div className="photos-box reveal reveal-zoom">
             <img
-              src={assetUrl('resources/corner2.png')}
+              src={assetUrl('resources/corner2.webp')}
               alt=""
+              width={95}
+              height={95}
+              loading="lazy"
+              decoding="async"
               className="corner-deco corner-tl"
             />
             <img
-              src={assetUrl('resources/corner1.png')}
+              src={assetUrl('resources/corner1.webp')}
               alt=""
+              width={95}
+              height={95}
+              loading="lazy"
+              decoding="async"
               className="corner-deco corner-tr"
             />
 
@@ -466,8 +677,12 @@ export function App() {
                   >
                     <div className="wooden-clip" />
                     <img
-                      src={assetUrl('resources/20240523_120405.jpg')}
+                      src={assetUrl('resources/20240523_120405.webp')}
                       alt="Les Vœux"
+                      width={174}
+                      height={170}
+                      loading="lazy"
+                      decoding="async"
                     />
                     <p>Les Vœux</p>
                   </div>
@@ -480,8 +695,12 @@ export function App() {
                   >
                     <div className="wooden-clip" />
                     <img
-                      src={assetUrl('resources/MariageLenaAntoine338.jpg')}
+                      src={assetUrl('resources/MariageLenaAntoine338.webp')}
                       alt="Cocktail"
+                      width={174}
+                      height={170}
+                      loading="lazy"
+                      decoding="async"
                     />
                     <p>Le Cocktail</p>
                   </div>
@@ -494,8 +713,12 @@ export function App() {
                   >
                     <div className="wooden-clip" />
                     <img
-                      src={assetUrl('resources/20240729_195009.jpg')}
+                      src={assetUrl('resources/20240729_195009.webp')}
                       alt="Première Danse"
+                      width={174}
+                      height={170}
+                      loading="lazy"
+                      decoding="async"
                     />
                     <p>Première Danse</p>
                   </div>
@@ -514,21 +737,33 @@ export function App() {
             </a>
 
             <img
-              src={assetUrl('resources/corner4.png')}
+              src={assetUrl('resources/corner4.webp')}
               alt=""
+              width={95}
+              height={95}
+              loading="lazy"
+              decoding="async"
               className="corner-deco corner-bl"
             />
             <img
-              src={assetUrl('resources/corner3.png')}
+              src={assetUrl('resources/corner3.webp')}
               alt=""
+              width={95}
+              height={95}
+              loading="lazy"
+              decoding="async"
               className="corner-deco corner-br"
             />
           </div>
         </div>
       </section>
 
-      {/* Section Voyage de noces */}
-      <HoneymoonSection />
+      {/* Section Voyage de noces (Stage 2) */}
+      <HoneymoonSection
+        shouldLoad={loadStage >= 2}
+        onRequestLoad={requestHoneymoonLoad}
+        onReady={handleHoneymoonReady}
+      />
 
       {/* Pied de page */}
       <footer>

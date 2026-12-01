@@ -3,6 +3,7 @@ import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 import { LocateFixed } from 'lucide-react';
 import type { TransportMode, TripStep } from '../../types/trip';
+import { isConstrainedConnection } from '../../utils/loadScheduler';
 import './NorwayMap.css';
 
 interface NorwayMapProps {
@@ -11,6 +12,7 @@ interface NorwayMapProps {
   focusNonce?: number;
   onSelectStep: (step: TripStep) => void;
   onResetSelection?: () => void;
+  onReady?: () => void;
 }
 
 const BASE_TILE_URL =
@@ -184,6 +186,7 @@ export function NorwayMap({
   focusNonce = 0,
   onSelectStep,
   onResetSelection,
+  onReady,
 }: NorwayMapProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<L.Map | null>(null);
@@ -200,6 +203,9 @@ export function NorwayMap({
 
   const onSelectStepRef = useRef(onSelectStep);
   onSelectStepRef.current = onSelectStep;
+
+  const onReadyRef = useRef(onReady);
+  onReadyRef.current = onReady;
 
   const stepsRef = useRef(steps);
   stepsRef.current = steps;
@@ -341,24 +347,77 @@ export function NorwayMap({
 
     L.control.zoom({ position: 'topright' }).addTo(map);
 
-    L.tileLayer(BASE_TILE_URL, {
+    mapRef.current = map;
+    hasFittedBoundsRef.current = false;
+
+    // Fit the initial view BEFORE attaching tile layers so Leaflet does not fetch
+    // and immediately discard a first batch of tiles at DEFAULT_CENTER/DEFAULT_ZOOM.
+    if (
+      container.clientWidth > 0 &&
+      container.clientHeight > 0 &&
+      stepsRef.current.length > 0
+    ) {
+      const activeId = activeStepIdRef.current;
+      const active = activeId
+        ? stepsRef.current.find((step) => step.id === activeId)
+        : null;
+
+      if (active) {
+        map.setView(active.coordinates, Math.min(active.zoom, 10), { animate: false });
+        hasFittedBoundsRef.current = true;
+      } else {
+        fitAllSteps(map, false);
+      }
+    }
+
+    const tileBuffer = isConstrainedConnection() ? 0 : 1;
+
+    const baseLayer = L.tileLayer(BASE_TILE_URL, {
       attribution: TILE_ATTRIBUTION,
       maxZoom: 16,
+      keepBuffer: tileBuffer,
+      updateWhenIdle: true,
+      updateWhenZooming: false,
     }).addTo(map);
 
-    L.tileLayer(REFERENCE_TILE_URL, {
+    const referenceLayer = L.tileLayer(REFERENCE_TILE_URL, {
       maxZoom: 16,
       opacity: 0.85,
       pane: 'tilePane',
+      keepBuffer: tileBuffer,
+      updateWhenIdle: true,
+      updateWhenZooming: false,
     }).addTo(map);
+
+    let readySignaled = false;
+    let baseLoaded = false;
+    let referenceLoaded = false;
+
+    const signalMapReady = () => {
+      if (readySignaled) return;
+      readySignaled = true;
+      window.clearTimeout(readyFallbackTimer);
+      onReadyRef.current?.();
+    };
+
+    const handleBaseLoad = () => {
+      baseLoaded = true;
+      if (referenceLoaded) signalMapReady();
+    };
+    const handleReferenceLoad = () => {
+      referenceLoaded = true;
+      if (baseLoaded) signalMapReady();
+    };
+
+    baseLayer.once('load', handleBaseLoad);
+    referenceLayer.once('load', handleReferenceLoad);
+    const readyFallbackTimer = window.setTimeout(signalMapReady, 4000);
 
     const routeLayer = L.layerGroup().addTo(map);
     const markersLayer = L.layerGroup().addTo(map);
 
-    mapRef.current = map;
     routeLayerRef.current = routeLayer;
     markersLayerRef.current = markersLayer;
-    hasFittedBoundsRef.current = false;
 
     const handleZoomEnd = () => {
       updateTransportVisibility(map);
@@ -403,6 +462,10 @@ export function NorwayMap({
     resizeObserver.observe(container);
 
     return () => {
+      readySignaled = true;
+      window.clearTimeout(readyFallbackTimer);
+      baseLayer.off('load', handleBaseLoad);
+      referenceLayer.off('load', handleReferenceLoad);
       cancelOverviewFitRef.current?.();
       resizeObserver.disconnect();
       map.off('zoomend', handleZoomEnd);
@@ -581,15 +644,17 @@ export function NorwayMap({
 
     const size = map.getSize();
     if (size.x > 0 && size.y > 0) {
-      const active = activeStepIdRef.current
-        ? steps.find((step) => step.id === activeStepIdRef.current)
-        : null;
+      if (!hasFittedBoundsRef.current) {
+        const active = activeStepIdRef.current
+          ? steps.find((step) => step.id === activeStepIdRef.current)
+          : null;
 
-      if (active) {
-        map.setView(active.coordinates, Math.min(active.zoom, 10), { animate: false });
-        hasFittedBoundsRef.current = true;
-      } else {
-        fitAllSteps(map, false);
+        if (active) {
+          map.setView(active.coordinates, Math.min(active.zoom, 10), { animate: false });
+          hasFittedBoundsRef.current = true;
+        } else {
+          fitAllSteps(map, false);
+        }
       }
       updateTransportVisibility(map);
     }

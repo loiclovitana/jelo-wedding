@@ -4,35 +4,36 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <title>Loïc et Jeanne — Célébration de Mariage</title>
-    <script
-      data-goatcounter="https://jelo-wedding.goatcounter.com/count"
-      async
-      src="//gc.zgo.at/count.js"
-    ></script>
-    <link rel="icon" type="image/png" href="wedding_icon_final.png" />
-    <link rel="apple-touch-icon" href="wedding_icon_final.png" />
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png" />
+    <link rel="icon" type="image/png" sizes="64x64" href="favicon-64x64.png" />
+    <link rel="apple-touch-icon" sizes="180x180" href="wedding_icon_final.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link
-      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Montserrat:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400;1,600&display=swap"
-      rel="stylesheet"
+      rel="preload"
+      as="style"
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap"
     />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap"
+      rel="stylesheet"
+      media="print"
+      onload="this.media='all'"
+    />
+    <noscript>
+      <link
+        href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&display=swap"
+        rel="stylesheet"
+      />
+    </noscript>
   </head>
   <body>
     <div id="root"></div>
     <script type="module" src="/src/main.tsx"></script>
-    <script type="module">
-      import { createCats } from 'https://loiclovitana.github.io/mashajs/lib/cats.js';
-
-      createCats({
-        size: 120,
-        minWidth: 300,
-        zIndex: 900,
-        cats: [
-          { sprite: 'opale', personality: 'chaser' },
-          { sprite: 'masha', personality: 'wanderer' },
-        ],
-      });
-    </script>
+    <script
+      data-goatcounter="https://jelo-wedding.goatcounter.com/count"
+      defer
+      src="https://gc.zgo.at/count.js"
+    ></script>
   </body>
 </html>

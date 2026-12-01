@@ -1,18 +1,29 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef, useState } from 'react';
 import { createPortal } from 'react-dom';
-import { Map } from 'lucide-react';
 import { parseStepIdFromHash, useHashStep } from '../../hooks/useHashStep';
 import { useMediaQuery } from '../../hooks/useMediaQuery';
 import { useTripData } from '../../hooks/useTripData';
 import type { TripStep } from '../../types/trip';
 import { assetUrl } from '../../utils/assets';
-import { HoneymoonView } from './HoneymoonView';
+import { preloadHoneymoonAssets } from '../../utils/loadScheduler';
 import './HoneymoonSection.css';
 
 const DESKTOP_MEDIA_QUERY = '(min-width: 960px)';
 
-export function HoneymoonSection() {
-  const { trip, loading, error } = useTripData();
+const LazyHoneymoonView = lazy(() => import('./HoneymoonView'));
+
+interface HoneymoonSectionProps {
+  shouldLoad: boolean;
+  onRequestLoad: () => void;
+  onReady: () => void;
+}
+
+export function HoneymoonSection({
+  shouldLoad,
+  onRequestLoad,
+  onReady,
+}: HoneymoonSectionProps) {
+  const { trip, loading, error } = useTripData(shouldLoad);
   const { activeStepId, selectStepById } = useHashStep(trip?.steps);
   const isDesktop = useMediaQuery(DESKTOP_MEDIA_QUERY);
 
@@ -23,6 +34,54 @@ export function HoneymoonSection() {
   const triggerButtonRef = useRef<HTMLButtonElement | null>(null);
   const sectionRef = useRef<HTMLElement | null>(null);
   const handledInitialHashRef = useRef<boolean>(false);
+  const readyNotifiedRef = useRef<boolean>(false);
+
+  const notifyReady = useCallback(() => {
+    if (readyNotifiedRef.current) return;
+    readyNotifiedRef.current = true;
+    onReady();
+  }, [onReady]);
+
+  // If the user scrolls close to the honeymoon section before Stage 1 completes,
+  // prioritize starting Stage 2 immediately.
+  useEffect(() => {
+    if (shouldLoad) return;
+    const section = sectionRef.current;
+    if (!section || !('IntersectionObserver' in window)) return;
+
+    const observer = new IntersectionObserver(
+      (entries) => {
+        if (entries.some((entry) => entry.isIntersecting)) {
+          observer.disconnect();
+          onRequestLoad();
+        }
+      },
+      { rootMargin: '250px 0px' }
+    );
+
+    observer.observe(section);
+    return () => {
+      observer.disconnect();
+    };
+  }, [shouldLoad, onRequestLoad]);
+
+  // Preload honeymoon-only fonts and tile server preconnect when Stage 2 begins.
+  useEffect(() => {
+    if (!shouldLoad) return;
+    preloadHoneymoonAssets();
+  }, [shouldLoad]);
+
+  // Signal Stage 2 readiness on mobile (after lightweight trip.json loads) or on error/empty trip.
+  useEffect(() => {
+    if (!shouldLoad || readyNotifiedRef.current) return;
+    if (error || (trip && trip.steps.length === 0)) {
+      notifyReady();
+      return;
+    }
+    if (!isDesktop && !loading) {
+      notifyReady();
+    }
+  }, [shouldLoad, isDesktop, loading, error, trip, notifyReady]);
 
   // If the page is loaded directly with an `#etape/<id>` hash, bring the honeymoon map into view.
   useEffect(() => {
@@ -93,8 +152,9 @@ export function HoneymoonSection() {
   }, [selectStepById]);
 
   const handleOpenFullscreen = useCallback(() => {
+    onRequestLoad();
     setIsFullscreenOpen(true);
-  }, []);
+  }, [onRequestLoad]);
 
   const handleCloseFullscreen = useCallback(() => {
     setIsFullscreenOpen(false);
@@ -104,6 +164,12 @@ export function HoneymoonSection() {
   }, []);
 
   const tripTitle = trip?.tripTitle || 'Cap sur la Norvège';
+
+  const loadingFallback = (
+    <div className="honeymoon-placeholder" role="status" aria-live="polite">
+      <span>Chargement de la carte…</span>
+    </div>
+  );
 
   return (
     <section
@@ -116,8 +182,24 @@ export function HoneymoonSection() {
         <div className="section-header reveal">
           <h2 id="honeymoon-title">Notre voyage de noces</h2>
           <div className="divider-container">
-            <img src={assetUrl('resources/divider1.png')} alt="" className="divider-deco" />
-            <img src={assetUrl('resources/divider2.png')} alt="" className="divider-deco" />
+            <img
+              src={assetUrl('resources/divider1.webp')}
+              alt=""
+              width={110}
+              height={23}
+              loading="lazy"
+              decoding="async"
+              className="divider-deco"
+            />
+            <img
+              src={assetUrl('resources/divider2.webp')}
+              alt=""
+              width={110}
+              height={35}
+              loading="lazy"
+              decoding="async"
+              className="divider-deco"
+            />
           </div>
           <p>{tripTitle}</p>
         </div>
@@ -126,18 +208,25 @@ export function HoneymoonSection() {
       {isDesktop ? (
         <div className="honeymoon-desktop-container">
           <div className="honeymoon-frame">
-            <HoneymoonView
-              trip={trip}
-              loading={loading}
-              error={error}
-              activeStepId={activeStepId}
-              focusNonce={focusNonce}
-              selectionSource={selectionSource}
-              mode="embedded"
-              onMapSelectStep={handleMapSelectStep}
-              onCardSelectStep={handleCardSelectStep}
-              onResetSelection={handleResetSelection}
-            />
+            {shouldLoad ? (
+              <Suspense fallback={loadingFallback}>
+                <LazyHoneymoonView
+                  trip={trip}
+                  loading={loading}
+                  error={error}
+                  activeStepId={activeStepId}
+                  focusNonce={focusNonce}
+                  selectionSource={selectionSource}
+                  mode="embedded"
+                  onMapSelectStep={handleMapSelectStep}
+                  onCardSelectStep={handleCardSelectStep}
+                  onResetSelection={handleResetSelection}
+                  onMapReady={notifyReady}
+                />
+              </Suspense>
+            ) : (
+              loadingFallback
+            )}
           </div>
         </div>
       ) : (
@@ -148,7 +237,21 @@ export function HoneymoonSection() {
             className="honeymoon-mobile-btn"
             onClick={handleOpenFullscreen}
           >
-            <Map size={18} aria-hidden="true" />
+            <svg
+              viewBox="0 0 24 24"
+              width="18"
+              height="18"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M14.106 5.553a2 2 0 0 0 1.788 0l3.659-1.83A1 1 0 0 1 21 4.619v12.764a1 1 0 0 1-.553.894l-4.553 2.277a2 2 0 0 1-1.788 0l-4.212-2.106a2 2 0 0 0-1.788 0l-3.659 1.83A1 1 0 0 1 3 19.381V6.618a1 1 0 0 1 .553-.894l4.553-2.277a2 2 0 0 1 1.788 0z" />
+              <path d="M15 5.764v15" />
+              <path d="M9 3.236v15" />
+            </svg>
             <span>Ouvrir la carte en plein écran</span>
           </button>
         </div>
@@ -157,19 +260,39 @@ export function HoneymoonSection() {
       {!isDesktop &&
         isFullscreenOpen &&
         createPortal(
-          <HoneymoonView
-            trip={trip}
-            loading={loading}
-            error={error}
-            activeStepId={activeStepId}
-            focusNonce={focusNonce}
-            selectionSource={selectionSource}
-            mode="fullscreen"
-            onMapSelectStep={handleMapSelectStep}
-            onCardSelectStep={handleCardSelectStep}
-            onResetSelection={handleResetSelection}
-            onCloseFullscreen={handleCloseFullscreen}
-          />,
+          <Suspense
+            fallback={
+              <div
+                className="honeymoon-fullscreen-fallback"
+                role="dialog"
+                aria-modal="true"
+                aria-label={`Notre voyage de noces — ${tripTitle}`}
+              >
+                <button
+                  type="button"
+                  className="honeymoon-fullscreen-fallback__close"
+                  onClick={handleCloseFullscreen}
+                >
+                  Fermer
+                </button>
+                <span>Chargement de la carte…</span>
+              </div>
+            }
+          >
+            <LazyHoneymoonView
+              trip={trip}
+              loading={loading}
+              error={error}
+              activeStepId={activeStepId}
+              focusNonce={focusNonce}
+              selectionSource={selectionSource}
+              mode="fullscreen"
+              onMapSelectStep={handleMapSelectStep}
+              onCardSelectStep={handleCardSelectStep}
+              onResetSelection={handleResetSelection}
+              onCloseFullscreen={handleCloseFullscreen}
+            />
+          </Suspense>,
           document.body
         )}
     </section>

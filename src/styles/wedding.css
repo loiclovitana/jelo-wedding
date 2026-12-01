@@ -18,7 +18,7 @@
 }
 
 body {
-  font-family: "Cormorant Garamond", sans-serif;
+  font-family: "Cormorant Garamond", Georgia, serif;
   background-color: var(--bg-main);
   color: var(--text-main);
   line-height: 1.6;
@@ -180,8 +180,8 @@ nav .container {
   padding: 80px 20px 20px;
   background:
     linear-gradient(rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.92)),
-    url("https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=1600&q=80")
-      center/cover no-repeat;
+    url("https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=1280&q=65")
+      center/cover no-repeat #faf9f7;
 }
 
 .hero h3 {
@@ -718,6 +718,13 @@ footer {
 }
 
 @media (max-width: 768px) {
+  .hero {
+    background:
+      linear-gradient(rgba(255, 255, 255, 0.85), rgba(255, 255, 255, 0.92)),
+      url("https://images.unsplash.com/photo-1519225421980-715cb0215aed?auto=format&fit=crop&w=768&q=60")
+        center/cover no-repeat #faf9f7;
+  }
+
   .hero h1 {
     font-size: 3.2rem;
   }
