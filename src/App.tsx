@@ -134,7 +134,7 @@ export function App() {
       {/* Section Accueil */}
       <header className="hero">
         <h3>Bienvenue à notre mariage</h3>
-        <h1>Loïc &amp; Jeanne</h1>
+        <h1>Loïc et Jeanne</h1>
 
         <div className="divider-container">
           <img
@@ -336,7 +336,7 @@ export function App() {
               <div className="info-item">
                 <div className="info-icon">👔</div>
                 <div className="info-text">
-                  <h4>Dress code : Tenue de fête</h4>
+                  <h4>Dress code : tenue de fête</h4>
                   <p>
                     Sortez vos plus belles robes, chemises et tenues élégantes pour
                     célébrer avec nous !
@@ -352,7 +352,7 @@ export function App() {
               <div className="info-item">
                 <div className="info-icon">🎤</div>
                 <div className="info-text">
-                  <h4>Animations &amp; Discours</h4>
+                  <h4>Animations et discours</h4>
                   <p>
                     Vous souhaitez préparer une surprise ou un mot doux ? Contactez nos
                     témoins :
@@ -369,7 +369,7 @@ export function App() {
               <div className="info-item">
                 <div className="info-icon">🍽️</div>
                 <div className="info-text">
-                  <h4>Allergies &amp; Régimes</h4>
+                  <h4>Allergies et régimes</h4>
                   <p>
                     Des intolérances ou un régime particulier ? Signalez-le nous au plus
                     vite afin d&apos;adapter le menu du traiteur.
@@ -380,7 +380,7 @@ export function App() {
               <div className="info-item">
                 <div className="info-icon">💌</div>
                 <div className="info-text">
-                  <h4>Nous Contacter</h4>
+                  <h4>Nous contacter</h4>
                   <p>
                     <strong>Email •</strong>{' '}
                     <a href="mailto:loic.jeanne.vdb@gmail.com">
@@ -472,7 +472,7 @@ export function App() {
               <div className="timeline-dot" />
               <div className="timeline-content">
                 <div className="timeline-time">16h00</div>
-                <div className="timeline-title">Cocktail &amp; Photos</div>
+                <div className="timeline-title">Cocktail et Photos</div>
                 <div className="timeline-desc">
                   Canapés, musique et séances photos en famille
                 </div>
@@ -483,7 +483,7 @@ export function App() {
               <div className="timeline-dot" />
               <div className="timeline-content">
                 <div className="timeline-time">19h00</div>
-                <div className="timeline-title">Dîner &amp; Discours</div>
+                <div className="timeline-title">Dîner et Discours</div>
                 <div className="timeline-desc">
                   Souper en trois plats, parsemé d&apos;animation et de discours
                 </div>
@@ -578,8 +578,7 @@ export function App() {
 
             <p>
               Vous pourrez glisser un petit mot et/ou une enveloppe dans la boîte prévue le
-              jour du mariage, ou{' '}
-              <a href="#infos-pratiques">nous contacter directement</a> si vous souhaitez
+              jour du mariage, ou nous contacter directement si vous souhaitez
               recevoir nos coordonnées.
             </p>
 
