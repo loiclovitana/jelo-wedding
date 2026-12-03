@@ -454,7 +454,7 @@ export function App() {
                 <div className="timeline-time">14h30</div>
                 <div className="timeline-title">Arrivée des invités</div>
                 <div className="timeline-desc">
-                  Le temps de se retrouver avant la cérémonie.
+                  Le temps de se retrouver avant la cérémonie
                 </div>
               </div>
             </div>
