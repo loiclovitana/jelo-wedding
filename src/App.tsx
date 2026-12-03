@@ -472,7 +472,7 @@ export function App() {
               <div className="timeline-dot" />
               <div className="timeline-content">
                 <div className="timeline-time">16h00</div>
-                <div className="timeline-title">Cocktail et Photos</div>
+                <div className="timeline-title">Cocktail et photos</div>
                 <div className="timeline-desc">
                   Canapés, musique et séances photos en famille
                 </div>
@@ -483,7 +483,7 @@ export function App() {
               <div className="timeline-dot" />
               <div className="timeline-content">
                 <div className="timeline-time">19h00</div>
-                <div className="timeline-title">Dîner et Discours</div>
+                <div className="timeline-title">Dîner et discours</div>
                 <div className="timeline-desc">
                   Souper en trois plats, parsemé d&apos;animation et de discours
                 </div>
@@ -557,7 +557,7 @@ export function App() {
             />
             <p>
               Votre présence à nos côtés est déjà un merveilleux cadeau. Si vous souhaitez
-              malgré tout nous gâter, voici quelques suggestions qui nous
+              malgré tout nous gâter encore plus, voici quelques suggestions qui nous
               tiennent à cœur :
             </p>
 
@@ -678,7 +678,7 @@ export function App() {
                       loading="lazy"
                       decoding="async"
                     />
-                    <p>Les Vœux</p>
+                    <p>Les vœux</p>
                   </div>
                 </div>
 
@@ -696,7 +696,7 @@ export function App() {
                       loading="lazy"
                       decoding="async"
                     />
-                    <p>Le Cocktail</p>
+                    <p>Le vin d'honneur</p>
                   </div>
                 </div>
 
@@ -714,7 +714,7 @@ export function App() {
                       loading="lazy"
                       decoding="async"
                     />
-                    <p>Première Danse</p>
+                    <p>Première danse</p>
                   </div>
                 </div>
               </div>
