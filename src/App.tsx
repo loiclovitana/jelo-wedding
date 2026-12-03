@@ -205,7 +205,7 @@ export function App() {
                   <strong>Samedi 22 mai 2027</strong>
                 </p>
                 <p>Début de la cérémonie à 15h</p>
-                <p>Accueil des invités dès 14h00</p>
+                <p>Prévoyez votre arrivée vers 14h30 afin d'avoir le temps de vous installer.</p>
               </div>
               <img
                 src={assetUrl('resources/corner3.webp')}
@@ -266,15 +266,9 @@ export function App() {
                 className="corner-deco corner-tl"
               />
               <div>
-                <h3>Chambres</h3>
-                <p>
-                  <strong>Arrivée &amp; Logement</strong>
-                </p>
-                <p>Pour les invités disposant d&apos;une chambre sur place :</p>
-                <p>
-                  Elles sont disponibles dès le{' '}
-                  <strong>vendredi 21 mai à 19h00</strong>.
-                </p>
+                <h3>Accès et parking</h3>
+                <p>Le domaine n'est accessible qu'en voiture.</p>
+                <p>Un parking est disponible sur place à gauche de l'entrée.</p>
               </div>
               <img
                 src={assetUrl('resources/corner3.webp')}
@@ -298,12 +292,13 @@ export function App() {
                 className="corner-deco corner-tl"
               />
               <div>
-                <h3>Accès &amp; Parking</h3>
+                <h3>Chambres</h3>
+                <p>Pour les invités disposant d&apos;une chambre sur place :</p>
                 <p>
-                  <strong>Arrivée</strong>
+                  Elles sont disponibles dès le{' '}
+                  <strong>vendredi 21 mai à 19h00</strong>, vous pouvez en profiter pour visiter la région le jour d'avant, ou simplement venir en avance le jour J afin de vous préparer.
                 </p>
-                <p>Parking sur place à l&apos;entrée.</p>
-                <p>Possibilité de se parquer dans le champ adjacent si besoin.</p>
+                <p>Le domaine ne propose pas de restauration sur place.</p>
               </div>
               <img
                 src={assetUrl('resources/corner3.webp')}
@@ -479,7 +474,7 @@ export function App() {
                 <div className="timeline-time">16h00</div>
                 <div className="timeline-title">Cocktail &amp; Photos</div>
                 <div className="timeline-desc">
-                  Canapés, champagne, musique et séances photos en famille
+                  Canapés, musique et séances photos en famille
                 </div>
               </div>
             </div>
@@ -490,7 +485,7 @@ export function App() {
                 <div className="timeline-time">19h00</div>
                 <div className="timeline-title">Dîner &amp; Discours</div>
                 <div className="timeline-desc">
-                  Souper à trois plats parsemé d&apos;animation et de discours chaleureux
+                  Souper en trois plats, parsemé d&apos;animation et de discours
                 </div>
               </div>
             </div>
@@ -499,9 +494,9 @@ export function App() {
               <div className="timeline-dot" />
               <div className="timeline-content">
                 <div className="timeline-time">22h00 – Minuit</div>
-                <div className="timeline-title">Soirée &amp; Danse</div>
+                <div className="timeline-title">Soirée</div>
                 <div className="timeline-desc">
-                  Première danse, cocktails et festivités
+                  Danse et festivités
                 </div>
               </div>
             </div>
@@ -638,7 +633,7 @@ export function App() {
                 className="divider-deco"
               />
             </div>
-            <p>Aidez-nous à immortaliser chaque précieux instant !</p>
+            <p>Aidez-nous à immortaliser ce moment !</p>
           </div>
 
           <div className="photos-box reveal reveal-zoom">
